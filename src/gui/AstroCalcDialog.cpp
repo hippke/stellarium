@@ -6014,8 +6014,8 @@ double AstroCalcDialog::computeGraphValue(const PlanetP &ssObj, const AstroCalcC
 		{
 			// angular radius without rings
 			value = ssObj->getSpheroidAngularRadius(core)*7200.;
-			if (value >= 60.)
-				value /= 60.;
+			if (ssObj->getEnglishName()=="Moon" || ssObj->getEnglishName()=="Sun")
+				value /= 60.; // arcminutes. This must match the axis title in AstroCalcChart::setupAxes().
 			break;
 		}
 		case AstroCalcChart::PhaseAngle1:
