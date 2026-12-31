@@ -7044,38 +7044,19 @@ void AstroCalcDialog::fillPhenomenaTable(const QMap<double, double> list, const 
 
 double AstroCalcDialog::findInitialStep(double startJD, double stopJD, QStringList &objects)
 {
-	static const QRegularExpression mp("^[(](\\d+)[)]\\s(.+)$");
+	// Sampling interval [days] for fast objects. Everything else is sampled at least every 10 days.
+	// The interval must be short enough to separate the events, but each step requires an update of the whole solar system.
 	static const QMap<QString, double> steps = {
-		{ "Moon",     0.25 },
-		{ "C/",       0.5  },
-		{ "P/",       0.5  },
-		{ "Earth",    1.0  },
-		{ "Sun",      1.0  },
-		{ "Venus",    2.5  },
-		{ "Mercury",  2.5  },
-		{ "Mars",     5.0  },
-		{ "Jupiter", 15.0  },
-		{ "Saturn",  15.0  },
-		{ "Neptune", 20.0  },
-		{ "Uranus",  20.0  },
-		{ "Pluto",   20.0  },
+		{ "Moon",     2.0 },
+		{ "Venus",    5.0 },
+		{ "Mercury",  2.5 },
 	};
 
 	double limit=10.;
-#if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
-	if (objects.contains(mp))
-#else
-	if (objects.indexOf(mp)>=0)
-#endif
+	for (auto it=steps.constBegin(); it!=steps.constEnd(); ++it)
 	{
-		limit = 24.8 * 365.25;
-		QMap<QString, double>::const_iterator it=steps.constBegin();
-		while (it != steps.constEnd())
-		{
-			if (objects.contains(it.key(), Qt::CaseInsensitive))
-				limit = qMin(it.value(), limit);
-			++it;
-		}
+		if (objects.contains(it.key(), Qt::CaseInsensitive))
+			limit = qMin(it.value(), limit);
 	}
 
 	double step = (stopJD - startJD) / 16.0;
